@@ -2,7 +2,7 @@
   "id": "/cento/",
   "name": "Cento",
   "short_name": "Cento",
-  "description": "Dividi lo stipendio in percentuali, segna ogni spesa, anche il caffè da 1 euro, e tieni sotto controllo scadenze, rate e crediti ECM. Senza account e senza server.",
+  "description": "Inserisci lo stipendio, Cento toglie in automatico tasse, commercialista e le altre voci che decidi tu, e ti dice quanto ti rimane. Segna le spese di ogni giorno e i crediti ECM. Senza account e senza server.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",

@@ -1,7 +1,49 @@
 CENTO
-Pianificatore del risparmio. Funziona dal telefono, senza account e senza server.
+Stipendio, voci da togliere, spese e crediti ECM. Funziona dal telefono, senza account e senza server.
 
-COME PUBBLICARLA SU GITHUB (una volta sola)
+COME FUNZIONA, IN BREVE
+
+Cento è una struttura vuota che riempi tu. All'apertura scegli tra due parti:
+
+1. Stipendio e spese
+2. Crediti ECM
+
+STIPENDIO E SPESE
+
+1. Scrivi lo stipendio che hai ricevuto e la data in cui è arrivato.
+2. Aggiungi le voci da togliere (tocca "Aggiungi una voce"). Le inventi tu:
+   tasse, commercialista, bollo, assicurazione, PEC, rata dell'auto e tutto
+   quello che vuoi. Per ogni voce scegli:
+   a. Come si calcola: una percentuale dello stipendio oppure un importo fisso.
+   b. Ogni quanto lo paghi: ogni mese oppure ogni anno.
+   c. Come tenere il valore: "Resta uguale" oppure "Chiedimelo a ogni
+      stipendio" (utile per le tasse, che cambiano ogni volta).
+3. Le voci annuali vengono divise in 12. Un bollo da 190 euro all'anno
+   diventa 15,83 euro al mese da mettere da parte, così a fine anno hai già
+   la somma, a prescindere da quando paghi.
+4. Cento mostra "Ti rimane": stipendio, meno le voci, meno le spese che
+   scrivi. Non divide il resto per giorno.
+5. Ogni spesa la inserisci tu con "Aggiungi una spesa": importo, categoria,
+   data e descrizione. Le categorie le scegli tu (Impostazioni, poi
+   Categorie).
+
+NUOVO STIPENDIO E SECONDO LAVORO
+
+Quando ricevi un nuovo stipendio tocca "Nuovo stipendio". Cento ti chiede:
+1. Se vuoi aggiungere quello che ti è rimasto dal periodo prima.
+2. Il valore delle voci che hai impostato su "Chiedimelo a ogni stipendio".
+Se hai un secondo lavoro tocca "Aggiungi un'entrata extra": le percentuali
+si calcolano sul totale delle entrate del periodo.
+
+CREDITI ECM
+
+Registri ogni corso con nome, data, crediti, ente e tipo. Cento somma i
+crediti del triennio, ti dice quanti ne mancano rispetto a 150 e quanti ne
+servono ogni mese. Il totale richiesto si può cambiare, per esempio se hai
+esoneri. I crediti li scrivi tu: Cento non li controlla con nessun registro
+ufficiale.
+
+COME PUBBLICARLA SU GITHUB, LA PRIMA VOLTA
 
 1. Vai su github.com e accedi.
 2. In alto a destra tocca il simbolo + e poi "New repository".
@@ -11,13 +53,29 @@ COME PUBBLICARLA SU GITHUB (una volta sola)
 5. Sul computer apri la cartella Cento_Sito (decomprimi prima lo zip).
    Premi Ctrl+A per selezionare tutto e trascina i file nella pagina di GitHub.
    Trascina il CONTENUTO della cartella (index.html, sw.js,
-   manifest.webmanifest, le cartelle icons e fonts), non la cartella
-   Cento_Sito stessa.
+   manifest.webmanifest, LEGGIMI.txt, le cartelle icons e fonts), non la
+   cartella Cento_Sito stessa.
 6. Scorri in basso e tocca "Commit changes".
 7. Vai su Settings, poi su Pages (nel menu a sinistra).
    In "Branch" scegli "main" e la cartella "/ (root)". Tocca "Save".
 8. Aspetta 1 o 2 minuti. L'indirizzo sarà:
    https://pietro-dev-hub.github.io/cento/
+
+COME AGGIORNARE LA CENTO CHE HAI GIÀ
+
+1. Prima apri la vecchia Cento sul telefono e tocca "Salva il backup".
+2. Vai su github.com, apri il repository "cento" e tocca "Add file", poi
+   "Upload files".
+3. Trascina il CONTENUTO della cartella Cento_Sito, non la cartella stessa.
+   GitHub sostituisce i file che hanno lo stesso nome.
+4. Scorri in basso e tocca "Commit changes".
+5. Aspetta 1 o 2 minuti. Apri l'app, chiudila e riaprila una seconda volta
+   per vedere la versione nuova.
+Il tuo stipendio, le spese e i corsi ECM della versione precedente vengono
+portati nella nuova struttura alla prima apertura. Il piano a percentuali, le
+rate con il tasso e gli obiettivi della versione vecchia non vengono
+trasferiti: li rimetti tu come voci. I dati vecchi restano comunque sul
+telefono, senza essere toccati.
 
 COME INSTALLARLA SUL TELEFONO
 
@@ -28,77 +86,26 @@ schermata Home".
 Installa l'app PRIMA di scrivere i dati. Su iPhone il sito aperto in Safari e
 l'app sulla Home hanno dati separati.
 
-COME SI USA
-
-1. Stipendio. Al primo avvio scrivi l'importo e la data in cui l'hai
-   ricevuto. Cento lo divide da solo secondo le percentuali del piano.
-   Ogni nuovo stipendio apre un nuovo periodo.
-2. Spese. Tocca il + in basso. Scrivi importo, descrizione, data, conto e
-   voce. Per le spese piccole (il caffè da 1 euro) usa le spese rapide nella
-   schermata Oggi: un tocco e la spesa è segnata.
-3. Piano. Da "Piano" cambi le percentuali dei conti (Vita quotidiana, Tasse,
-   Emergenze, Investimenti) e delle loro voci (spesa, carburante, rate,
-   INPS, imposte, costi professionali e le altre). Puoi aggiungere conti e
-   voci tue. In ogni gruppo il totale deve essere 100 %.
-4. Entrate extra. Se incassi altro nello stesso periodo, usa "Aggiungi
-   un'entrata extra" dalla schermata Piano: viene divisa con le stesse
-   percentuali.
-5. Fine periodo. Quando apri un nuovo stipendio, Cento ti mostra quanto
-   resta in ogni conto. Per ognuno scegli se tenerlo, spostarlo in un altro
-   conto o azzerarlo.
-6. Investimenti. Il conto Investimenti segna solo i versamenti: importo per
-   strumento e totale versato. Niente prezzi e niente rendimenti.
-
-SCADENZE, RATE E SPESE FISSE (Altro, poi "Scadenze e rate")
-
-Bollo, assicurazione, revisione, tagliando, abbonamenti e bollette. Per la
-tua attività: commercialista, PEC, iscrizione all'Ordine, assicurazione
-professionale, acconto e saldo imposte, contributi, formazione ECM.
-Scegli ogni quanto si paga (ogni mese, 2, 3, 4, 6, 12 o 24 mesi), il giorno e
-il mese di partenza. Cento segna la spesa nel giorno giusto e ti dice quanto
-mettere da parte ogni mese. Puoi fermare o cancellare una voce quando vuoi.
-Se l'importo cambia ogni volta (per esempio le imposte), modifica la singola
-spesa quando arriva.
-Rate di auto o casa: scrivi importo finanziato, tasso annuo (TAN) e numero
-di rate. Cento calcola la rata, gli interessi totali e il debito residuo.
-Se la banca ti indica una rata diversa, puoi scriverla.
-
-CREDITI ECM (Altro, poi "Crediti ECM")
-
-Registri ogni corso con nome, data, crediti, ente e tipo. Cento somma i
-crediti del triennio (2026 fino al 2028, poi 2029 fino al 2031 e così via),
-ti dice quanti ne mancano rispetto a 150 e quanti ne servono ogni mese. Il
-totale richiesto si può cambiare, per esempio se hai esoneri o riduzioni.
-I crediti li scrivi tu: Cento non li controlla con nessun registro ufficiale.
-
-QUANTO COSTA ALL'ANNO
-
-Cento guarda le tue spese piccole e ripetute e calcola quanto pesano in un
-anno. Puoi provare un taglio del 25 % o del 50 % e vedere quanto risparmi.
-Il calcolatore di abitudini fa lo stesso: 1 euro al giorno sono 365 euro
-all'anno.
-
 BACKUP (importante)
 
-I dati restano solo su questo telefono. Da "Altro", "Impostazioni e dati" tocca
-"Salva il backup": ottieni un file. Fallo ogni tanto e SEMPRE prima di
-cancellare l'app o i dati del browser, o di cambiare telefono. Per
-ripristinare tocca "Importa un backup" e scegli il file. Da qui puoi anche
-esportare i movimenti in un file CSV per Excel.
+I dati restano solo su questo telefono. Da "Impostazioni" tocca "Salva il
+backup": ottieni un file. Fallo ogni tanto e SEMPRE prima di cancellare l'app
+o i dati del browser, o di cambiare telefono. Per ripristinare tocca
+"Importa un backup" e scegli il file. Il backup della versione vecchia si
+può importare anche nella nuova. Da "Impostazioni" puoi anche esportare le
+spese in un file CSV per Excel.
 
 LIMITI DA SAPERE
 
 1. Non c'è sincronizzazione tra telefoni: ogni telefono ha i suoi dati.
-2. Le percentuali, le voci e i tasti rapidi di partenza sono esempi miei:
-   cambiali con i tuoi numeri.
-3. Cento è un quaderno dei conti, non una consulenza finanziaria o fiscale.
+2. Cento è un quaderno dei conti, non una consulenza finanziaria o fiscale.
    Per tasse e contributi chiedi al tuo commercialista.
-4. L'app è stata provata in un browser simulato, non su telefoni veri.
+3. L'app è stata provata in un browser simulato, non su telefoni veri.
 
-PER AGGIORNARE L'APP
+PER AGGIORNARE ANCORA IN FUTURO
 
 Carica i nuovi file su GitHub al posto dei vecchi. Nel file sw.js cambia
-'cento-v1' in 'cento-v2' (poi v3 e così via) così i telefoni scaricano la
+'cento-v2' in 'cento-v3' (poi v4 e così via) così i telefoni scaricano la
 versione nuova. I dati non vengono toccati.
 
 I caratteri Literata e Hanken Grotesk sono sotto licenza SIL Open Font
