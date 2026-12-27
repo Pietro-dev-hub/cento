@@ -16,8 +16,15 @@ STIPENDIO E SPESE
    quello che vuoi. Per ogni voce scegli:
    a. Come si calcola: una percentuale dello stipendio oppure un importo fisso.
    b. Ogni quanto lo paghi: ogni mese oppure ogni anno.
-   c. Come tenere il valore: "Resta uguale" oppure "Chiedimelo a ogni
+   c. Giorno del mese (facoltativo): per le voci mensili puoi scrivere il
+      giorno in cui paghi, per esempio 5. Cento lo mostra in "Prossime
+      scadenze" e il giorno stesso scrive "Da pagare oggi". La voce resta
+      tolta dallo stipendio come prima: il giorno è un promemoria.
+   d. Come tenere il valore: "Resta uguale" oppure "Chiedimelo a ogni
       stipendio" (utile per le tasse, che cambiano ogni volta).
+   Le voci si modificano da "Cosa viene tolto" (tasto "Modifica le voci")
+   oppure da Impostazioni, nella riga "Voci da togliere dallo stipendio".
+   Valgono dal periodo di oggi in avanti: i periodi passati restano com'erano.
 3. Le voci annuali vengono divise in 12. Un bollo da 190 euro all'anno
    diventa 15,83 euro al mese da mettere da parte, così a fine anno hai già
    la somma, a prescindere da quando paghi.
@@ -105,7 +112,7 @@ LIMITI DA SAPERE
 PER AGGIORNARE ANCORA IN FUTURO
 
 Carica i nuovi file su GitHub al posto dei vecchi. Nel file sw.js cambia
-'cento-v2' in 'cento-v3' (poi v4 e così via) così i telefoni scaricano la
+'cento-v3' in 'cento-v4' (poi v5 e così via) così i telefoni scaricano la
 versione nuova. I dati non vengono toccati.
 
 I caratteri Literata e Hanken Grotesk sono sotto licenza SIL Open Font

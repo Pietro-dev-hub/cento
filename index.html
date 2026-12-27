@@ -464,6 +464,21 @@ it: {
   askKeepBtn: "Resta uguale",
   askEachBtn: "Chiedimelo a ogni stipendio",
   askHint: "Se resta uguale, Cento usa sempre questo valore. Se scegli di chiederlo, a ogni nuovo stipendio puoi cambiarlo.",
+  itemDay: "Il {day} di ogni mese",
+  itemRuleMonthDay: "Importo fisso, il {day} di ogni mese",
+  itemDayLbl: "Giorno del mese in cui lo paghi (facoltativo)",
+  itemDayPh: "Per esempio 5",
+  itemDayHint: "Cento te lo ricorda in quel giorno. La voce resta tolta dallo stipendio come prima.",
+  errDay: "Scrivi un giorno tra 1 e 31.",
+  dueTitle: "Prossime scadenze",
+  dueHelp: "I giorni di pagamento che hai scritto. Queste voci sono già tolte dallo stipendio.",
+  dueToday: "Da pagare oggi",
+  goCurrent: "Vai al periodo attuale",
+  pastNote: "Stai guardando un periodo passato. Le sue voci non si cambiano.",
+  futureNote: "Questo periodo comincia il {date}, che non è ancora arrivato. Se l'hai scritto per prova, eliminalo.",
+  settingsItems: "Voci da togliere dallo stipendio",
+  itemCount_one: "1 voce",
+  itemCount_other: "{n} voci",
   hintPct: "Con uno stipendio di {income} toglie {amount}.",
   hintPctNone: "La percentuale si calcola sul totale delle entrate del periodo.",
   hintMonth: "Toglie {amount} ogni mese.",
@@ -717,6 +732,21 @@ en: {
   askKeepBtn: "Stays the same",
   askEachBtn: "Ask me with every salary",
   askHint: "If it stays the same, Cento always uses this value. If you choose to be asked, you can change it with every new salary.",
+  itemDay: "On day {day} of every month",
+  itemRuleMonthDay: "Fixed amount, on day {day} of every month",
+  itemDayLbl: "Day of the month you pay it (optional)",
+  itemDayPh: "For example 5",
+  itemDayHint: "Cento reminds you on that day. The item is still taken out of your salary as before.",
+  errDay: "Enter a day between 1 and 31.",
+  dueTitle: "Coming due dates",
+  dueHelp: "The payment days you entered. These items are already taken out of your salary.",
+  dueToday: "Due today",
+  goCurrent: "Go to the current period",
+  pastNote: "You are looking at a past period. Its items cannot be changed.",
+  futureNote: "This period starts on {date}, which has not arrived yet. If you entered it as a test, delete it.",
+  settingsItems: "Items taken out of your salary",
+  itemCount_one: "1 item",
+  itemCount_other: "{n} items",
   hintPct: "With a salary of {income} it takes out {amount}.",
   hintPctNone: "The percentage is calculated on the total income of the period.",
   hintMonth: "It takes out {amount} every month.",
@@ -900,7 +930,11 @@ function cleanItem(x) {
   let value;
   if (kind === 'pct') { if (typeof x.value !== 'number' || !isFinite(x.value) || x.value < 0 || x.value > 10000) return null; value = Math.round(x.value); }
   else { value = money(x.value); if (!value) return null; }
-  return { id: x.id, name, kind, value, per: kind === 'fix' && x.per === 'year' ? 'year' : 'month', ask: x.ask === true };
+  const per = kind === 'fix' && x.per === 'year' ? 'year' : 'month';
+  const o = { id: x.id, name, kind, value, per, ask: x.ask === true };
+  const day = typeof x.day === 'number' && Number.isInteger(x.day) && x.day >= 1 && x.day <= 31 ? x.day : 0;
+  if (day && per === 'month') o.day = day;
+  return o;
 }
 function cleanCat(c) {
   if (!c || typeof c !== 'object' || !isId(c.id)) return null;
@@ -1092,25 +1126,52 @@ function delLastPeriod() {
 }
 function restoreLastPeriod(p) { if (p && !S.periods.some(x => x.id === p.id) && (!S.periods.length || p.start > S.periods[S.periods.length - 1].start)) { S.periods.push(p); save(); } }
 
-/* ---------- voci da togliere (valgono dall'ultimo stipendio in avanti) ---------- */
-const lastPeriod = () => S.periods[S.periods.length - 1] || null;
+/* ---------- voci da togliere (valgono dal periodo di oggi in avanti) ---------- */
+/* Indice del primo periodo che le voci possono cambiare: quello di oggi. Di solito e l'ultimo. */
+const editFrom = () => Math.max(curIdx(), 0);
+const editPeriods = () => S.periods.slice(editFrom());
 function addItem(d) {
-  const p = lastPeriod(); if (!p || p.items.length >= LIM.items) return null;
+  const ps = editPeriods(); if (!ps.length || ps.some(p => p.items.length >= LIM.items)) return null;
   const it = cleanItem(Object.assign({ id: uid(), per: 'month', ask: false }, d)); if (!it || !it.value) return null;
-  p.items.push(it); save(); return it;
+  for (const p of ps) p.items.push(Object.assign({}, it));
+  save(); return it;
 }
 function updateItem(id, d) {
-  const p = lastPeriod(); if (!p) return null;
-  const i = p.items.findIndex(x => x.id === id); if (i < 0) return null;
-  const it = cleanItem(Object.assign({}, p.items[i], d, { id })); if (!it || !it.value) return null;
-  p.items[i] = it; save(); return it;
+  const ps = editPeriods(), cur = ps[0]; if (!cur) return null;
+  const i = cur.items.findIndex(x => x.id === id); if (i < 0) return null;
+  const it = cleanItem(Object.assign({}, cur.items[i], d, { id })); if (!it || !it.value) return null;
+  for (const p of ps) { const k = p.items.findIndex(x => x.id === id); if (k >= 0) p.items[k] = Object.assign({}, it); }
+  save(); return it;
 }
 function delItem(id) {
-  const p = lastPeriod(); if (!p) return null;
-  const i = p.items.findIndex(x => x.id === id); if (i < 0) return null;
-  const it = p.items.splice(i, 1)[0]; save(); return { it, i };
+  const base = editFrom(), cur = S.periods[base]; if (!cur) return null;
+  const i = cur.items.findIndex(x => x.id === id); if (i < 0) return null;
+  const it = cur.items[i], rm = [];
+  S.periods.forEach((p, pi) => { if (pi < base) return; const k = p.items.findIndex(x => x.id === id); if (k >= 0) { p.items.splice(k, 1); rm.push({ pi, i: k }); } });
+  save(); return { it, i, rm };
 }
-function restoreItem(x) { const p = lastPeriod(); if (p && x && !p.items.some(i => i.id === x.it.id)) { p.items.splice(Math.min(x.i, p.items.length), 0, x.it); save(); } }
+function restoreItem(x) {
+  if (!x || !x.it) return;
+  const list = Array.isArray(x.rm) && x.rm.length ? x.rm : [{ pi: editFrom(), i: x.i }];
+  for (const r of list) { const p = S.periods[r.pi]; if (p && !p.items.some(i => i.id === x.it.id)) p.items.splice(Math.min(r.i, p.items.length), 0, Object.assign({}, x.it)); }
+  save();
+}
+/* Prossima data di pagamento di una voce con giorno fisso. I mesi corti usano il loro ultimo giorno (il 31 diventa il 28 a febbraio). */
+function nextDue(day, today) {
+  const t0 = today || todayKey(); let ym = t0.slice(0, 7);
+  for (let n = 0; n < 2; n++) {
+    const p = ym.split('-').map(Number), last = new Date(p[0], p[1], 0).getDate();
+    const k = p[0] + '-' + pad(p[1]) + '-' + pad(Math.min(day, last));
+    if (k >= t0) return k;
+    ym = p[1] === 12 ? (p[0] + 1) + '-01' : p[0] + '-' + pad(p[1] + 1);
+  }
+  return t0;
+}
+/* Voci del periodo di oggi con un giorno fisso, in ordine di scadenza. */
+function dueItems(today) {
+  const t0 = today || todayKey(), i = curIdx(t0); if (i < 0) return [];
+  return summary(i).items.filter(x => x.day).map(x => Object.assign({}, x, { due: nextDue(x.day, t0) })).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.name < b.name ? -1 : 1));
+}
 
 /* ---------- spese ---------- */
 function addExp(d) {
@@ -1458,8 +1519,9 @@ function expRow(e) {
 function fact(label, value, key) { return [h('dt', { text: label }), h('dd', { 'data-f': key, text: value })]; }
 function itemRow(it, i, income, link) {
   const share = shareOf(it.amt, income);
-  const sub = it.kind === 'pct' ? t('itemShare', { pct: fmtPct(it.value) }) : it.per === 'year' ? t('itemRuleYear', { total: fmt(it.value) }) : t('itemRuleMonth');
-  const main = h('span', { class: 'row-main' }, h('b', { text: it.name }), h('span', { class: 'row-sub', text: sub + (it.ask ? '. ' + t('itemAskTag') : '') }));
+  const fixDay = it.kind === 'fix' && it.per === 'month' && it.day;
+  const sub = it.kind === 'pct' ? t('itemShare', { pct: fmtPct(it.value) }) : it.per === 'year' ? t('itemRuleYear', { total: fmt(it.value) }) : fixDay ? t('itemRuleMonthDay', { day: it.day }) : t('itemRuleMonth');
+  const main = h('span', { class: 'row-main' }, h('b', { text: it.name }), h('span', { class: 'row-sub', text: sub + (it.day && !fixDay ? '. ' + t('itemDay', { day: it.day }) : '') + (it.ask ? '. ' + t('itemAskTag') : '') }));
   const amt = h('span', { class: 'row-amt' }, h('b', { 'data-f': 'amt-' + it.id, text: fmt(it.amt) }), it.kind === 'fix' && share ? h('span', { class: 'row-st', text: t('itemShare', { pct: share }) }) : null);
   return link ? h('a', { class: 'row', href: '#/voce/' + it.id, 'data-item': it.id, onclick: leaveGuard }, main, amt) : h('div', { class: 'row plain', 'data-item': it.id }, main, amt);
 }
@@ -1467,17 +1529,20 @@ function viewMoney(r) {
   if (!S.periods.length) { go('stipendio', true); return null; }
   const last = S.periods.length - 1, today = todayKey(), hasA = r.a !== undefined && r.a !== '';
   if (ui.afterSave) { ui.afterSave = false; if (hasA) { go('soldi', true); return null; } }
-  const i = hasA ? parseInt(r.a, 10) : curIdx(today);
+  const cur = curIdx(today), i = hasA ? parseInt(r.a, 10) : cur;
   if (!(i >= 0 && i <= last) || (hasA && String(i) !== r.a)) { go('soldi', true); return null; }
   if (ui.lastI !== i) { ui.lastI = i; ui.limit = 100; }
-  const sm = summary(i), p = S.periods[i], isLast = i === last, neg = sm.left < 0;
+  const sm = summary(i), p = S.periods[i], isLast = i === last, canEdit = i >= cur, neg = sm.left < 0;
+  const goTo = k => go(k === cur ? 'soldi' : 'soldi/' + k, true);
   const body = h('div', { class: 'body' });
   if (!storageOk) body.append(h('div', { class: 'warnbox', role: 'alert', text: t('storageWarn') }));
   if (isLast && isOverdue(today)) body.append(h('a', { class: 'note', href: '#/stipendio', 'data-act': 'new-salary-note', onclick: leaveGuard }, ico('calendar'), h('span', null, h('b', { text: t('overdueTitle') }), t('overdueSub', { date: dateShort(periodEnd(i)) })), ico('right')));
   body.append(h('div', { class: 'mnav' },
-    h('button', { class: 'iconbtn', type: 'button', 'data-act': 'p-prev', disabled: i <= 0, 'aria-label': t('periodPrev'), onclick: () => go(i - 1 === last ? 'soldi' : 'soldi/' + (i - 1), true) }, ico('left')),
+    h('button', { class: 'iconbtn', type: 'button', 'data-act': 'p-prev', disabled: i <= 0, 'aria-label': t('periodPrev'), onclick: () => goTo(i - 1) }, ico('left')),
     h('p', { class: 'mnav-t', 'data-f': 'range', 'aria-live': 'polite', text: periodRange(i) }),
-    h('button', { class: 'iconbtn', type: 'button', 'data-act': 'p-next', disabled: i >= last, 'aria-label': t('periodNext'), onclick: () => go(i + 1 === last ? 'soldi' : 'soldi/' + (i + 1), true) }, ico('right'))));
+    h('button', { class: 'iconbtn', type: 'button', 'data-act': 'p-next', disabled: i >= last, 'aria-label': t('periodNext'), onclick: () => goTo(i + 1) }, ico('right'))));
+  if (i < cur) body.append(h('a', { class: 'note', href: '#/soldi', 'data-act': 'go-current', onclick: leaveGuard }, ico('calendar'), h('span', null, h('b', { text: t('goCurrent') }), t('pastNote')), ico('right')));
+  if (p.start > today) body.append(h('div', { class: 'note', 'data-f': 'future-note', role: 'status' }, ico('calendar'), h('span', null, t('futureNote', { date: dateFull(p.start) }))));
   const facts = [fact(p.incomes.length > 1 ? t('rowIncomeMany') : t('rowIncome'), fmt(sm.income), 'income'), fact(t('rowCuts'), fmt(sm.cuts), 'cuts')];
   if (sm.carry !== 0) facts.push(fact(t(sm.carry < 0 ? 'rowCarryNeg' : 'rowCarry'), fmt(sm.carry), 'carry'));
   facts.push(fact(t('rowSpent'), fmt(sm.spent), 'spent'));
@@ -1489,14 +1554,18 @@ function viewMoney(r) {
   /* cosa viene tolto */
   const cuts = h('section', { class: 'card', 'aria-labelledby': 'h-cuts' }, h('h2', { id: 'h-cuts', text: t('cutsTitle') }));
   if (sm.items.length) {
-    cuts.append(...sm.items.map(it => itemRow(it, i, sm.income, isLast)),
+    cuts.append(...sm.items.map(it => itemRow(it, i, sm.income, canEdit)),
       h('div', { class: 'totline' }, h('span', { text: t('cutsTotal') }), h('b', { class: 'num', 'data-f': 'cuts-total', text: fmt(sm.cuts) })));
-    if (isLast) cuts.append(h('a', { class: 'btn sec small', href: '#/voci', 'data-act': 'edit-items', onclick: leaveGuard }, ico('pencil'), t('cutsEdit')));
+    if (canEdit) cuts.append(h('a', { class: 'btn sec small', href: '#/voci', 'data-act': 'edit-items', onclick: leaveGuard }, ico('pencil'), t('cutsEdit')));
   } else {
     cuts.append(h('p', { class: 'help', 'data-f': 'cuts-empty', text: t('cutsEmpty') }));
-    if (isLast) cuts.append(h('a', { class: 'btn pri small', href: '#/voce/nuova', 'data-act': 'add-item', onclick: leaveGuard }, ico('plus'), t('cutsAdd')));
+    if (canEdit) cuts.append(h('a', { class: 'btn pri small', href: '#/voce/nuova', 'data-act': 'add-item', onclick: leaveGuard }, ico('plus'), t('cutsAdd')));
   }
   body.append(cuts);
+  /* prossime scadenze: solo le voci con un giorno fisso, nel periodo di oggi */
+  const due = i === cur ? dueItems(today) : [];
+  if (due.length) body.append(h('section', { class: 'card list', 'aria-labelledby': 'h-due', 'data-f': 'due' }, h('h2', { id: 'h-due', class: 'pad', text: t('dueTitle') }), h('p', { class: 'help pad2', text: t('dueHelp') }),
+    due.map(x => h('div', { class: 'row plain', 'data-due': x.id }, h('span', { class: 'row-main' }, h('b', { text: x.name }), h('span', { class: 'row-sub', text: x.due === today ? t('dueToday') : dateLong(x.due) })), h('span', { class: 'row-amt' }, h('b', { text: fmt(x.amt) }))))));
   /* spese */
   const exps = periodExps(i).slice().reverse().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const sp = h('section', { class: exps.length ? 'card list' : 'card', 'aria-labelledby': 'h-exp' }, h('h2', { id: 'h-exp', class: exps.length ? 'pad' : null, text: t('expensesTitle') + (exps.length ? ' (' + exps.length + ')' : '') }));
@@ -1641,7 +1710,7 @@ function viewSalary() {
 /* ---------- elenco delle voci ---------- */
 function viewItems() {
   if (!S.periods.length) { toast(t('needSalary')); go('stipendio', true); return null; }
-  const i = S.periods.length - 1, sm = summary(i), body = h('div', { class: 'body' });
+  const i = editFrom(), sm = summary(i), body = h('div', { class: 'body' });
   body.append(h('p', { class: 'help', text: t('itemsHelp') }));
   if (sm.items.length) body.append(h('section', { class: 'card list', 'aria-label': t('itemsTitle') }, sm.items.map(it => itemRow(it, i, sm.income, true)),
     h('div', { class: 'totline pad2' }, h('span', { text: t('cutsTotal') }), h('b', { class: 'num', 'data-f': 'cuts-total', text: fmt(sm.cuts) }))));
@@ -1653,7 +1722,7 @@ function viewItems() {
 /* ---------- una voce ---------- */
 function viewItemForm(r) {
   if (!S.periods.length) { toast(t('needSalary')); go('stipendio', true); return null; }
-  const lastP = S.periods[S.periods.length - 1], editId = r.a && r.a !== 'nuova' ? r.a : null, it = editId ? lastP.items.find(x => x.id === editId) : null;
+  const lastP = S.periods[editFrom()], editId = r.a && r.a !== 'nuova' ? r.a : null, it = editId ? lastP.items.find(x => x.id === editId) : null;
   if (editId && !it) { go('voci', true); return null; }
   const income = incomeOf(lastP), st = { kind: it ? it.kind : 'pct', per: it ? it.per : 'month', ask: it ? it.ask : false };
   openForm();
@@ -1662,6 +1731,8 @@ function viewItemForm(r) {
   const val = amountBox('f-value', it ? (it.kind === 'pct' ? bpToInput(it.value) : centsToInput(it.value)) : '', st.kind === 'pct' ? '%' : curSym(), () => drawHint(), 'value');
   const valLbl = h('label', { for: 'f-value' });
   const perField = h('div', { class: 'field', 'data-f': 'per-field' });
+  const dayInp = h('input', { class: 'inp', id: 'f-day', inputmode: 'numeric', maxlength: '2', autocomplete: 'off', 'data-f': 'day', placeholder: t('itemDayPh'), value: it && it.day ? String(it.day) : '', oninput: clearInvalid });
+  const dayField = h('div', { class: 'field', 'data-f': 'day-field' }, h('label', { for: 'f-day', text: t('itemDayLbl') }), dayInp, h('p', { class: 'hint', text: t('itemDayHint') }));
   const hint = h('p', { class: 'hint', 'data-f': 'hint', role: 'status' });
   const drawHint = () => {
     const parts = [];
@@ -1680,8 +1751,8 @@ function viewItemForm(r) {
   };
   const drawKind = () => {
     valLbl.textContent = t(st.kind === 'pct' ? 'itemPctLbl' : 'itemFixLbl'); val.u.textContent = st.kind === 'pct' ? '%' : curSym();
-    fill(perField, st.kind === 'fix' ? [h('span', { class: 'lbl', text: t('itemPer') }), seg([{ v: 'month', label: t('perMonth') }, { v: 'year', label: t('perYear') }], st.per, v => { st.per = v; drawHint(); }, t('itemPer'))] : null);
-    perField.hidden = st.kind !== 'fix'; drawHint();
+    fill(perField, st.kind === 'fix' ? [h('span', { class: 'lbl', text: t('itemPer') }), seg([{ v: 'month', label: t('perMonth') }, { v: 'year', label: t('perYear') }], st.per, v => { st.per = v; dayField.hidden = st.kind === 'fix' && v === 'year'; drawHint(); }, t('itemPer'))] : null);
+    perField.hidden = st.kind !== 'fix'; dayField.hidden = st.kind === 'fix' && st.per === 'year'; drawHint();
   };
   const kindSeg = seg([{ v: 'pct', label: t('kindPct') }, { v: 'fix', label: t('kindFix') }], st.kind, v => { st.kind = v; val.inp.value = ''; val.inp.removeAttribute('aria-invalid'); drawKind(); }, t('itemKind'));
   drawKind();
@@ -1690,6 +1761,7 @@ function viewItemForm(r) {
     h('div', { class: 'field' }, h('span', { class: 'lbl', text: t('itemKind') }), kindSeg),
     h('div', { class: 'field' }, valLbl, val.el, hint),
     perField,
+    dayField,
     h('div', { class: 'field' }, h('span', { class: 'lbl', text: t('itemAsk') }), seg([{ v: 'keep', label: t('askKeepBtn') }, { v: 'each', label: t('askEachBtn') }], st.ask ? 'each' : 'keep', v => { st.ask = v === 'each'; }, t('itemAsk')), h('p', { class: 'hint', text: t('askHint') })),
     errLine()), h('div', { style: { height: '5rem' } }));
   const save = () => {
@@ -1697,8 +1769,11 @@ function viewItemForm(r) {
     if (!nm) { showErr(t('errTitle'), '#f-name'); return; }
     const v = st.kind === 'pct' ? parsePct(val.inp.value) : parseMoney(val.inp.value);
     if (!v) { showErr(t(st.kind === 'pct' ? 'errPct' : 'errAmount'), '#f-value'); return; }
+    const per = st.kind === 'fix' ? st.per : 'month', dayTxt = dayInp.value.trim();
+    let day = 0;
+    if (per === 'month' && dayTxt) { day = /^\d{1,2}$/.test(dayTxt) ? parseInt(dayTxt, 10) : 0; if (day < 1 || day > 31) { showErr(t('errDay'), '#f-day'); return; } }
     if (!guard('itemsave')) return;
-    const d = { name: nm, kind: st.kind, value: v, per: st.kind === 'fix' ? st.per : 'month', ask: st.ask };
+    const d = { name: nm, kind: st.kind, value: v, per, ask: st.ask, day };
     const res = it ? updateItem(it.id, d) : addItem(d);
     if (!res) { showErr(t('errLimit')); return; }
     FORM = null; toast(t(it ? 'itemSaved' : 'itemAdded')); goBack('voci');
@@ -1880,6 +1955,7 @@ function viewSettings() {
     h('div', { class: 'field' }, h('span', { class: 'lbl', text: t('language') }), seg([{ v: 'it', label: 'Italiano' }, { v: 'en', label: 'English' }], S.lang, v => apply({ lang: v }, v), t('language'))),
     h('div', { class: 'field' }, h('span', { class: 'lbl', text: t('appearance') }), seg([{ v: 'auto', label: t('themeAuto') }, { v: 'light', label: t('themeLight') }, { v: 'dark', label: t('themeDark') }], S.theme, v => apply({ theme: v }, v), t('appearance'))),
     h('div', { class: 'field' }, h('span', { class: 'lbl', text: t('currency') }), seg(CURRENCIES.map(c => ({ v: c, label: c })), S.cur, v => apply({ cur: v }, v), t('currency')))));
+  if (S.periods.length) body.append(h('a', { class: 'note', href: '#/voci', 'data-act': 'items-link' }, ico('sliders'), h('span', null, h('b', { text: t('settingsItems') }), tp('itemCount', summary(editFrom()).items.length)), ico('right')));
   body.append(h('a', { class: 'note', href: '#/categorie', 'data-act': 'cats' }, ico('tag'), h('span', null, h('b', { text: t('settingsCats') }), tp('catCount', S.cats.length)), ico('right')));
   const file = h('input', { type: 'file', accept: '.json,application/json', id: 'f-import', 'data-f': 'import', hidden: true, onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) importFile(f); } });
   body.append(h('section', { class: 'card', 'aria-labelledby': 'h-data' }, h('h2', { id: 'h-data', text: t('dataTitle') }), h('p', { class: 'help', text: t('dataHelp') }),
